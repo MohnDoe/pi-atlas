@@ -13,7 +13,7 @@ The extension has four core modules and a component layer:
 - **`format.ts`** — Formatting utilities (costs, numbers, dates, model names, language mapping via file extension).
 - **`colorPalette.ts`** — Per-language and per-provider color assignments using chalk.
 - **`components/`** — TUI component tree (Dashboard, TabBar, RangeSelector, etc.)
-- **`tabs/`** — Tab content components (Overview, Languages, Models, Projects, Usage)
+- **`tabs/`** — Tab content components (Overview, Languages, Models, Projects, Skills, Sessions, Usage)
 
 **Data flow**: JSONL files → `parseFile()` → `DayAgg[]` per day → `summarize()` → `StatsSummary` per range → Component render.
 
@@ -28,7 +28,7 @@ The full-screen or overlay TUI shown by the `/atlas` command. Contains tabs for 
 _Avoid_: Popover, panel, window
 
 **Tab**:
-A named section within the Dashboard. Six tabs: Overview, Languages, Models, Projects, Usage, Skills. The user switches between them with Left/Right keys. Each tab receives its data from the StatsSummary for the currently selected Time Range.
+A named section within the Dashboard. Seven tabs: Overview, Languages, Models, Projects, Skills, Sessions, Usage. The user switches between them with Left/Right keys. Most tabs receive their data from the StatsSummary for the currently selected Time Range. The Sessions tab receives the raw `SessionAgg[]` array and handles its own time-range filtering internally.
 _Avoid_: Page, view, pane
 
 **Time Range**:
@@ -133,3 +133,27 @@ _Avoid_: Zero state, blank state
 **Parse Context**:
 An immutable value (`{ activeSkill: SkillState | null }`) threaded through all parse functions during session log parsing. Carries skill-tracking state that was previously module-level mutable state. Created by `parseFile()`, consumed by `parseUserMessage()` (sets skill from `<skill>` tags) and `parseAssistantMessage()` (detects implicit skill invocation via SKILL.md reads, attributes cost, toggles `counted`). Each parse function returns a new `ParseResult = { session, ctx }` — the context is never mutated in place.
 _Avoid_: Skill context, parse state
+
+**Session Cost**:
+The total cost of a session, summed from all model usage costs during parsing. Stored as `cost` on `SessionAgg`. Represents the aggregate of `usage.cost.total` across all providers and models used in that session.
+_Avoid_: Total cost, session spend
+
+**Session Duration**:
+The wall-clock duration of a session, computed as `SessionInfo.modified - SessionInfo.created`. Displayed in human-readable format (e.g. "2h 15m", "45m", "30s"). Not stored on `SessionAgg` — derived from `SessionInfo` metadata.
+_Avoid_: Session length, elapsed time
+
+**Session Info**:
+Session metadata produced by Pi's `SessionManager.listAll()`. Contains `id`, `name` (user-defined from `SessionInfoEntry`), `firstMessage` (fallback display name), `allMessagesText` (for search), `cwd`, `created`, and `modified`. Loaded lazily when the Sessions tab is first activated. Not cached.
+_Avoid_: Session metadata, session details
+
+**Session Join**:
+The pairing of `SessionAgg[]` and `SessionInfo[]` by session ID via a pure `joinSessions` function. Produces the row data for the Sessions tab. Inner join — sessions that fail parsing are silently excluded.
+_Avoid_: Merge, combine
+
+**Session Search**:
+A type-ahead filter bar on the Sessions tab, activated with `/`. Ports Pi's fuzzy token matching logic (`parseSearchQuery`, `matchSession`, `filterAndSortSessions`) for consistent behavior with `/resume`. Supports token-based fuzzy matching, quoted phrases, and `re:` regex syntax. Search text targets `${id} ${name} ${allMessagesText} ${cwd}`.
+_Avoid_: Filter bar, session finder
+
+**Session Name Resolution**:
+The display name for a session row. Uses `SessionInfo.name` (user-defined via Pi's session rename) as primary; falls back to `SessionInfo.firstMessage` (first user message text, truncated).
+_Avoid_: Session label, display name
