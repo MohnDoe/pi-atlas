@@ -22,8 +22,8 @@ export interface LangStat {
 export interface ModelStat {
   provider: string;
   model: string;
-  cost: number;
   calls: number;
+  usage: Usage;
 }
 
 export interface ProjectStat {
@@ -39,8 +39,8 @@ export interface ToolStat {
 
 export interface ProviderStat {
   provider: Provider;
-  cost: number;
   calls: number;
+  usage: Usage;
 }
 
 export interface StatsSummary {

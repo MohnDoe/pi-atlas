@@ -68,7 +68,7 @@ export class Overview extends Container {
       footers: topModel
         ? [
             {
-              text: this.theme.fg("muted", formatCost(topModel.cost)),
+              text: this.theme.fg("muted", formatCost(topModel.usage.cost.total)),
               align: "right",
             },
           ]

@@ -153,7 +153,7 @@ export function summarize(
   const modelUsage: Record<
     Provider,
     {
-      models: Record<string, { cost: number; calls: number }>;
+      models: Record<string, { usage: Usage; calls: number }>;
     }
   > = {};
   const projectCost: Record<string, number> = {};
@@ -194,12 +194,17 @@ export function summarize(
       }
 
       if (!modelUsage[provider].models[modelName]) {
-        modelUsage[provider].models[modelName] = { cost: 0, calls: 0 };
+        modelUsage[provider].models[modelName] = {
+          usage: emptyUsage(),
+          calls: 0,
+        };
       }
       // Model
       modelUsage[provider].models[modelName] = {
-        cost:
-          modelUsage[provider].models[modelName].cost + usage.usage.cost.total,
+        usage: mergeUsage(
+          modelUsage[provider].models[modelName].usage,
+          usage.usage,
+        ),
         calls: modelUsage[provider].models[modelName].calls + usage.calls,
       };
 
@@ -289,12 +294,14 @@ export function summarize(
       models.push({
         provider: providerName,
         model: modelName,
-        cost: model.cost,
         calls: model.calls,
+        usage: model.usage,
       });
     }
   }
-  models.sort((a, b) => b.calls - a.calls).sort((a, b) => b.cost - a.cost);
+  models
+    .sort((a, b) => b.calls - a.calls)
+    .sort((a, b) => b.usage.cost.total - a.usage.cost.total);
 
   const projects: ProjectStat[] = Object.entries(projectCost)
     .map(([project, cost]) => ({
@@ -313,11 +320,17 @@ export function summarize(
     .map(([providerName, provider]) => ({
       provider: providerName,
       ...Object.values(provider.models).reduce(
-        (val, m) => ({ cost: val.cost + m.cost, calls: val.calls + m.calls }),
-        { cost: 0, calls: 0 },
+        (val, m) => ({
+          usage: mergeUsage(val.usage, m.usage),
+          calls: val.calls + m.calls,
+        }),
+        { usage: emptyUsage(), calls: 0 },
       ),
     }))
-    .sort((a, b) => b.cost - a.cost || b.calls - a.calls);
+    .sort(
+      (a, b) =>
+        b.usage.cost.total - a.usage.cost.total || b.calls - a.calls,
+    );
 
   const skills: SkillStat[] = Object.entries(skillAccum)
     .map(

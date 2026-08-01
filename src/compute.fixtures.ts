@@ -1,4 +1,21 @@
+import type { Usage } from "@earendil-works/pi-ai";
 import { type StatsSummary } from "./types";
+
+/** All-zero Usage with the given total cost — for mechanical test fixtures. */
+export const zeroUsage = (costTotal: number): Usage => ({
+  input: 0,
+  output: 0,
+  cacheRead: 0,
+  cacheWrite: 0,
+  totalTokens: 0,
+  cost: {
+    total: costTotal,
+    cacheRead: 0,
+    cacheWrite: 0,
+    input: 0,
+    output: 0,
+  },
+});
 
 export const makeSummary = (): StatsSummary => ({
   totalCost: 5.0,
@@ -22,9 +39,16 @@ export const makeSummary = (): StatsSummary => ({
   models: [
     {
       model: "deeepseek-v4",
-      cost: 0.5,
       provider: "deepseek",
       calls: 1000,
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { total: 0.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
     },
   ],
   projects: [

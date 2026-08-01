@@ -7,9 +7,45 @@ describe("Models", () => {
   const mockTui = makeMockTUI();
 
   const models: ModelStat[] = [
-    { model: "claude-sonnet-4-20250514", provider: "anthropic", cost: 150.5, calls: 42 },
-    { model: "gemini-2.5-pro", provider: "Google", cost: 85.25, calls: 28 },
-    { model: "gpt-4o", provider: "OpenAI", cost: 0.75, calls: 5 },
+    {
+      model: "claude-sonnet-4-20250514",
+      provider: "anthropic",
+      calls: 42,
+      usage: {
+        input: 500000,
+        output: 100000,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 600000,
+        cost: { total: 150.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
+    },
+    {
+      model: "gemini-2.5-pro",
+      provider: "Google",
+      calls: 28,
+      usage: {
+        input: 300000,
+        output: 60000,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 360000,
+        cost: { total: 85.25, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
+    },
+    {
+      model: "gpt-4o",
+      provider: "OpenAI",
+      calls: 5,
+      usage: {
+        input: 5000,
+        output: 1000,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 6000,
+        cost: { total: 0.75, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
+    },
   ];
 
   it("renders data rows with formatted model names and costs", () => {
@@ -66,6 +102,32 @@ describe("Models", () => {
     expect(wideText).toContain("Claude Sonnet");
   });
 
+  it("renders token columns with formatted values", () => {
+    const tab = new Models(models, makeTheme(), testPalette(), mockTui, 10);
+    const lines = tab.render(80);
+    const text = lines.join("\n");
+
+    // Headers: In, Out, Tot
+    expect(text).toContain("In");
+    expect(text).toContain("Out");
+    expect(text).toContain("Tot");
+
+    // Input tokens (formatNumber: 500k, 300k, 5k)
+    expect(text).toContain("500k");
+    expect(text).toContain("300k");
+    expect(text).toContain("5k");
+
+    // Output tokens (formatNumber: 100k, 60k, 1k)
+    expect(text).toContain("100k");
+    expect(text).toContain("60k");
+    expect(text).toContain("1k");
+
+    // Total tokens (formatNumber: 600k, 360k, 6k)
+    expect(text).toContain("600k");
+    expect(text).toContain("360k");
+    expect(text).toContain("6k");
+  });
+
   it("shows sort indicator on Cost column", () => {
     const tab = new Models(models, makeTheme(), testPalette(), mockTui, 10);
     const lines = tab.render(80);
@@ -117,7 +179,19 @@ describe("Models", () => {
 
     it("clears marquee timers on invalidate (Models→SortedTable→cells chain)", () => {
       const longModels: ModelStat[] = [
-        { model: "claude-sonnet-4-20250514", provider: "anthropic", cost: 150.5, calls: 42 },
+        {
+          model: "claude-sonnet-4-20250514",
+          provider: "anthropic",
+          calls: 42,
+          usage: {
+            input: 500000,
+            output: 100000,
+            cacheRead: 0,
+            cacheWrite: 0,
+            totalTokens: 600000,
+            cost: { total: 150.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+          },
+        },
       ];
       const tab = new Models(longModels, makeTheme(), testPalette(), mockTui, 10);
 
@@ -134,7 +208,7 @@ describe("Models", () => {
       const lines = tab.render(30);
       const text = lines.join("\n");
       expect(text).toContain("C"); // first char of "Claude Sonnet 4"
-      expect(text).toContain("anthr"); // provider truncated to ~5 chars at width 30
+      expect(text).toContain("anth"); // provider truncated to ~4 chars at width 30 (8 columns)
     });
   });
 });
