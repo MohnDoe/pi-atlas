@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
-import { makeMockTUI, makeTheme, testPalette } from "../components/components.fixtures";
+import {
+  makeMockTUI,
+  makeTheme,
+  testPalette,
+} from "../components/components.fixtures";
 import { type ModelStat } from "../types";
 import { Models } from "./Models";
 
@@ -17,7 +21,13 @@ describe("Models", () => {
         cacheRead: 0,
         cacheWrite: 0,
         totalTokens: 600000,
-        cost: { total: 150.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        cost: {
+          total: 150.5,
+          cacheRead: 0,
+          cacheWrite: 0,
+          input: 0,
+          output: 0,
+        },
       },
     },
     {
@@ -30,7 +40,13 @@ describe("Models", () => {
         cacheRead: 0,
         cacheWrite: 0,
         totalTokens: 360000,
-        cost: { total: 85.25, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        cost: {
+          total: 85.25,
+          cacheRead: 0,
+          cacheWrite: 0,
+          input: 0,
+          output: 0,
+        },
       },
     },
     {
@@ -107,10 +123,10 @@ describe("Models", () => {
     const lines = tab.render(80);
     const text = lines.join("\n");
 
-    // Headers: In, Out, Tot
+    // Headers: Token, In, Out
+    expect(text).toContain("Token");
     expect(text).toContain("In");
     expect(text).toContain("Out");
-    expect(text).toContain("Tot");
 
     // Input tokens (formatNumber: 500k, 300k, 5k)
     expect(text).toContain("500k");
@@ -189,11 +205,23 @@ describe("Models", () => {
             cacheRead: 0,
             cacheWrite: 0,
             totalTokens: 600000,
-            cost: { total: 150.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+            cost: {
+              total: 150.5,
+              cacheRead: 0,
+              cacheWrite: 0,
+              input: 0,
+              output: 0,
+            },
           },
         },
       ];
-      const tab = new Models(longModels, makeTheme(), testPalette(), mockTui, 10);
+      const tab = new Models(
+        longModels,
+        makeTheme(),
+        testPalette(),
+        mockTui,
+        10,
+      );
 
       // Render at narrow width where "Claude Sonnet 4 20250514" overflows fill column
       // → MarqueeCell starts timer on focused row
