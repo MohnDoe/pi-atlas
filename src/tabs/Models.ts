@@ -1,11 +1,11 @@
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import { Container, Text, type TUI } from "@earendil-works/pi-tui";
+import { BorderBox } from "@mohndoe/pi-tui-extras";
 import { ColorPalette } from "../colorPalette";
 import { cell, type CellComponent } from "../components/cells";
 import { SortedTable } from "../components/SortedTable";
 import { formatCost, formatModelName, formatNumber } from "../format";
 import { type ModelStat } from "../types";
-import { BorderBox } from "@mohndoe/pi-tui-extras";
 
 const EMPTY_MESSAGE = "No model data for this time range";
 
@@ -33,19 +33,30 @@ export class Models extends Container {
    *  Building rows every render would destroy marquee state on each frame. */
   private buildRows(): void {
     if (this.isEmpty) return;
-    const totalCost = this.models.reduce((sum, item) => sum + item.cost, 0);
-    const maxCost = Math.max(...this.models.map((m) => m.cost), 0);
+    const totalCost = this.models.reduce(
+      (sum, item) => sum + item.usage.cost.total,
+      0,
+    );
+    const maxCost = Math.max(...this.models.map((m) => m.usage.cost.total), 0);
     this.rows = this.models.map((m) => {
+      const cost = m.usage.cost.total;
       let barPct = 0;
       if (totalCost > 0) {
-        barPct = maxCost > 0 ? (m.cost / maxCost) * 100 : 0;
+        barPct = maxCost > 0 ? (cost / maxCost) * 100 : 0;
       }
       return [
         cell.marquee(formatModelName(m.model), this.tui),
         cell.text(this.theme.fg("muted", m.provider ?? "Unknown")),
-        cell.bar(barPct, this.palette.getColor(m.provider ?? "Unknown"), "transparent"),
+        // cell.bar(barPct, this.palette.getColor(m.provider ?? "Unknown"), "transparent"),
+        cell.text(this.theme.fg("muted", formatNumber(m.usage.totalTokens))),
+        cell.text(this.theme.fg("muted", formatNumber(m.usage.input))),
+        cell.text(this.theme.fg("muted", formatNumber(m.usage.output))),
         cell.text(this.theme.fg("muted", formatNumber(m.calls))),
-        cell.text(m.cost > 0 ? this.theme.bold(formatCost(m.cost)) : this.theme.fg("dim", "Free")),
+        cell.text(
+          cost > 0
+            ? this.theme.bold(formatCost(cost))
+            : this.theme.fg("dim", "Free"),
+        ),
       ];
     });
   }
@@ -69,14 +80,17 @@ export class Models extends Container {
           {
             columns: [
               { header: cell.header("Name"), width: "fill" },
-              { header: cell.header("Provider"), width: 20 },
-              { header: cell.header("Cost %"), width: 14 },
-              { header: cell.header("Calls"), width: 10 },
-              { header: cell.header("Cost"), width: 10 },
+              { header: cell.header("Provider"), width: 12 },
+              // { header: cell.header("Cost %"), width: 6 },
+              { header: cell.header("Token"), width: 8 },
+              { header: cell.header("In"), width: 8 },
+              { header: cell.header("Out"), width: 8 },
+              { header: cell.header("Calls"), width: 7 },
+              { header: cell.header("Cost"), width: 8 },
             ],
             rows: this.rows,
             maxHeight: this.maxHeight,
-            sort: { column: 4, direction: "desc" },
+            sort: { column: 6, direction: "desc" },
             tui: this.tui,
           },
           this.theme,

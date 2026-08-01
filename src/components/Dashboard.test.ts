@@ -4,7 +4,7 @@ import {
   makeRangeSelector,
   makeTheme,
 } from "./components.fixtures";
-import { makeSummary } from "../compute.fixtures";
+import { makeSummary, zeroUsage } from "../compute.fixtures";
 import type { StatsSummary, TimeRange } from "../types";
 import { Dashboard } from "./Dashboard";
 
@@ -227,21 +227,21 @@ describe("Dashboard", () => {
       models: [
         {
           model: "claude-sonnet-4-20250514",
-          cost: 12.34,
           calls: 150,
           provider: "anthropic",
+          usage: zeroUsage(12.34),
         },
         {
           model: "deepseek-v4-pro",
-          cost: 5.67,
           calls: 80,
           provider: "deepseek",
+          usage: zeroUsage(5.67),
         },
         {
           model: "gemini-2.0-flash",
-          cost: 1.23,
           calls: 40,
           provider: "google",
+          usage: zeroUsage(1.23),
         },
       ],
     } satisfies StatsSummary;
@@ -270,9 +270,9 @@ describe("Dashboard", () => {
       models: [
         {
           model: "claude-sonnet-4-20250514",
-          cost: 1.0,
           calls: 10,
           provider: "anthropic",
+          usage: zeroUsage(1.0),
         },
       ],
     } satisfies StatsSummary;
@@ -319,9 +319,9 @@ describe("Dashboard", () => {
       models: [
         {
           model: "claude-sonnet-4-20250514",
-          cost: 1.0,
           calls: 5,
           provider: "anthropic",
+          usage: zeroUsage(1.0),
         },
       ],
     } satisfies StatsSummary;
@@ -330,15 +330,15 @@ describe("Dashboard", () => {
       models: [
         {
           model: "claude-sonnet-4-20250514",
-          cost: 12.0,
           calls: 150,
           provider: "anthropic",
+          usage: zeroUsage(12.0),
         },
         {
           model: "deepseek-v4-pro",
-          cost: 5.0,
           calls: 80,
           provider: "deepseek",
+          usage: zeroUsage(5.0),
         },
       ],
     } satisfies StatsSummary;

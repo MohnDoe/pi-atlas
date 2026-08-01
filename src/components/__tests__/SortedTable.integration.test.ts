@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { makeSummary } from "../../compute.fixtures";
+import { makeSummary, zeroUsage } from "../../compute.fixtures";
 import type { StatsSummary, TimeRange } from "../../types";
 import { makeMockTUI, makeRangeSelector, makeTheme } from "../components.fixtures";
 import { Dashboard } from "../Dashboard";
@@ -21,8 +21,8 @@ describe("Dashboard → Models → SortedTable arrow key integration", () => {
     const summary = {
       ...makeSummary(),
       models: [
-        { model: "alpha-model", cost: 10, calls: 100, provider: "p1" },
-        { model: "beta-model", cost: 5, calls: 50, provider: "p2" },
+        { model: "alpha-model", calls: 100, provider: "p1", usage: zeroUsage(10) },
+        { model: "beta-model", calls: 50, provider: "p2", usage: zeroUsage(5) },
       ],
     };
     const dash = new Dashboard(
@@ -47,9 +47,9 @@ describe("Dashboard → Models → SortedTable arrow key integration", () => {
     const summary = {
       ...makeSummary(),
       models: [
-        { model: "alpha-model", cost: 10, calls: 100, provider: "p1" },
-        { model: "beta-model", cost: 5, calls: 50, provider: "p2" },
-        { model: "gamma-model", cost: 1, calls: 10, provider: "p3" },
+        { model: "alpha-model", calls: 100, provider: "p1", usage: zeroUsage(10) },
+        { model: "beta-model", calls: 50, provider: "p2", usage: zeroUsage(5) },
+        { model: "gamma-model", calls: 10, provider: "p3", usage: zeroUsage(1) },
       ],
     };
     const dash = new Dashboard(
@@ -76,9 +76,9 @@ describe("Dashboard → Models → SortedTable arrow key integration", () => {
     const summary = {
       ...makeSummary(),
       models: [
-        { model: "alpha-model", cost: 10, calls: 100, provider: "p1" },
-        { model: "beta-model", cost: 5, calls: 50, provider: "p2" },
-        { model: "gamma-model", cost: 1, calls: 10, provider: "p3" },
+        { model: "alpha-model", calls: 100, provider: "p1", usage: zeroUsage(10) },
+        { model: "beta-model", calls: 50, provider: "p2", usage: zeroUsage(5) },
+        { model: "gamma-model", calls: 10, provider: "p3", usage: zeroUsage(1) },
       ],
     };
     const dash = new Dashboard(
@@ -107,14 +107,14 @@ describe("Dashboard → Models → SortedTable arrow key integration", () => {
   it("arrow keys work across range switches", () => {
     const summary1d = {
       ...makeSummary(),
-      models: [{ model: "alpha-model", cost: 1, calls: 10, provider: "p1" }],
+      models: [{ model: "alpha-model", calls: 10, provider: "p1", usage: zeroUsage(1) }],
     };
     const summaryAll = {
       ...makeSummary(),
       models: [
-        { model: "alpha-model", cost: 10, calls: 100, provider: "p1" },
-        { model: "beta-model", cost: 5, calls: 50, provider: "p2" },
-        { model: "gamma-model", cost: 1, calls: 10, provider: "p3" },
+        { model: "alpha-model", calls: 100, provider: "p1", usage: zeroUsage(10) },
+        { model: "beta-model", calls: 50, provider: "p2", usage: zeroUsage(5) },
+        { model: "gamma-model", calls: 10, provider: "p3", usage: zeroUsage(1) },
       ],
     };
 

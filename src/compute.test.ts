@@ -122,15 +122,29 @@ describe("summarize", () => {
     expect(result.models).toHaveLength(2);
     expect(result.models[0]).toEqual({
       model: "sonnet",
-      cost: 1.0,
       calls: 2,
       provider: "anthropic",
+      usage: {
+        input: 1000,
+        output: 500,
+        cacheRead: 100,
+        cacheWrite: 50,
+        totalTokens: 1650,
+        cost: { total: 1.0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
     });
     expect(result.models[1]).toEqual({
       model: "haiku",
-      cost: 0.5,
       calls: 3,
       provider: "anthropic",
+      usage: {
+        input: 300,
+        output: 150,
+        cacheRead: 30,
+        cacheWrite: 15,
+        totalTokens: 495,
+        cost: { total: 0.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
     });
   });
 
@@ -364,8 +378,32 @@ describe("summarize", () => {
 
     // Models sorted by cost
     expect(result.models).toEqual([
-      { model: "sonnet", cost: 3.5, calls: 7, provider: "anthropic" },
-      { model: "haiku", cost: 0.5, calls: 2, provider: "anthropic" },
+      {
+        model: "sonnet",
+        calls: 7,
+        provider: "anthropic",
+        usage: {
+          input: 800,
+          output: 300,
+          cacheRead: 10,
+          cacheWrite: 5,
+          totalTokens: 1115,
+          cost: { total: 3.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        },
+      },
+      {
+        model: "haiku",
+        calls: 2,
+        provider: "anthropic",
+        usage: {
+          input: 100,
+          output: 50,
+          cacheRead: 0,
+          cacheWrite: 0,
+          totalTokens: 150,
+          cost: { total: 0.5, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        },
+      },
     ]);
 
     // Tools aggregated
@@ -427,9 +465,42 @@ describe("summarize", () => {
 
     const result = summarize([s], "All");
     expect(result.providers).toEqual([
-      { provider: "anthropic", cost: 5.0, calls: 15 },
-      { provider: "openai", cost: 1.0, calls: 5 },
-      { provider: "free-model", cost: 0, calls: 100 },
+      {
+        provider: "anthropic",
+        calls: 15,
+        usage: {
+          input: 0,
+          output: 0,
+          cacheRead: 0,
+          cacheWrite: 0,
+          totalTokens: 0,
+          cost: { total: 5.0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        },
+      },
+      {
+        provider: "openai",
+        calls: 5,
+        usage: {
+          input: 0,
+          output: 0,
+          cacheRead: 0,
+          cacheWrite: 0,
+          totalTokens: 0,
+          cost: { total: 1.0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        },
+      },
+      {
+        provider: "free-model",
+        calls: 100,
+        usage: {
+          input: 0,
+          output: 0,
+          cacheRead: 0,
+          cacheWrite: 0,
+          totalTokens: 0,
+          cost: { total: 0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        },
+      },
     ]);
   });
 
@@ -657,7 +728,18 @@ describe("summarize", () => {
     expect(result.models).toHaveLength(1);
     expect(result.models[0]!.model).toBe("sonnet");
     expect(result.providers).toEqual([
-      { provider: "anthropic", cost: 10, calls: 2 },
+      {
+        provider: "anthropic",
+        calls: 2,
+        usage: {
+          input: 0,
+          output: 0,
+          cacheRead: 0,
+          cacheWrite: 0,
+          totalTokens: 0,
+          cost: { total: 10, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+        },
+      },
     ]);
   });
 
@@ -800,14 +882,28 @@ describe("summarize", () => {
     expect(anthropicSonnet).toEqual({
       model: "sonnet",
       provider: "anthropic",
-      cost: 5.0,
       calls: 10,
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { total: 5.0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
     });
     expect(openaiSonnet).toEqual({
       model: "sonnet",
       provider: "openai",
-      cost: 2.0,
       calls: 5,
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { total: 2.0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
     });
   });
 
@@ -832,15 +928,29 @@ describe("summarize", () => {
     expect(result.models).toContainEqual({
       model: "sonnet",
       provider: "anthropic",
-      cost: 7.0,
       calls: 12,
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { total: 7.0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
     });
     // openai sonnet is separate
     expect(result.models).toContainEqual({
       model: "sonnet",
       provider: "openai",
-      cost: 1.0,
       calls: 3,
+      usage: {
+        input: 0,
+        output: 0,
+        cacheRead: 0,
+        cacheWrite: 0,
+        totalTokens: 0,
+        cost: { total: 1.0, cacheRead: 0, cacheWrite: 0, input: 0, output: 0 },
+      },
     });
   });
 
