@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/MohnDoe/pi-atlas/compare/v0.2.1...v0.2.2) (2026-08-01)
+
+
+### Miscellaneous Chores
+
+* release 0.2.2 ([707f84f](https://github.com/MohnDoe/pi-atlas/commit/707f84fe3fd051dd2925a2a5959a319e7be5489d))
+
 ## [0.2.1](https://github.com/MohnDoe/pi-atlas/compare/v0.2.0...v0.2.1) (2026-07-07)
 
 
