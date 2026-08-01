@@ -68,7 +68,7 @@ An ASCII-art visualization of daily spend on the Overview tab. Vertical bars usi
 _Avoid_: Sparkline, histogram
 
 **SortedTable**:
-An interactive table component on the Models tab. Supports row cursor (▶ indicator), keyboard scrolling via Up/Down, and marquee text scrolling for overflowing model names. Header row shows sort indicators (▲▼). Columns: Model (fill), Provider (12), Cost % (6), Calls (6), Cost (8), In (6), Out (6), Tot (6). Token values (In/Out/Tot) use the same formatting as Calls (e.g. `1.2k`, `3.5M`).
+An interactive table component tab. Supports row cursor, keyboard scrolling via Up/Down, and marquee text scrolling for overflowing model names. Header row shows sort indicators (▲▼).
 _Avoid_: Data grid, list view
 
 **RankedBarList**:
